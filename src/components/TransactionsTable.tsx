@@ -56,8 +56,8 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
   }, [trip.transactions, search, filterPayer, filterCategory, filterParticipant]);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <EditableTitle
           value={resolveTitle(trip, 'transactionsTitle', lang)}
           onSave={(val) => onUpdateTitle('transactionsTitle', val)}
@@ -66,56 +66,58 @@ export const TransactionsTable: React.FC<TransactionsTableProps> = ({
         />
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="relative w-full sm:w-44">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t.searchPlaceholder}
-              className="w-44 rounded-lg border border-slate-300 py-1.5 pl-8 pr-3 text-xs focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 py-1.5 pl-8 pr-3 text-xs focus:border-blue-500 focus:outline-none"
             />
           </div>
 
-          <select
-            value={filterPayer}
-            onChange={(e) => setFilterPayer(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="">{t.allPayers}</option>
-            {trip.partners.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:items-center sm:gap-2">
+            <select
+              value={filterPayer}
+              onChange={(e) => setFilterPayer(e.target.value)}
+              className="min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700"
+            >
+              <option value="">{t.allPayers}</option>
+              {trip.partners.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={filterParticipant}
-            onChange={(e) => setFilterParticipant(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="">{t.allParticipants}</option>
-            {trip.partners.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            <select
+              value={filterParticipant}
+              onChange={(e) => setFilterParticipant(e.target.value)}
+              className="min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700"
+            >
+              <option value="">{t.allParticipants}</option>
+              {trip.partners.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="">{t.allCategories}</option>
-            {trip.categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="min-w-0 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-700"
+            >
+              <option value="">{t.allCategories}</option>
+              {trip.categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 

@@ -62,11 +62,11 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
       {/* Category Donut */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h3 className="mb-4 text-sm font-semibold text-slate-800">{t.byCategory}</h3>
-        <div className="h-64 w-full">
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <h3 className="mb-3 text-sm font-semibold text-slate-800 sm:mb-4">{t.byCategory}</h3>
+        <div className="h-56 w-full sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -75,8 +75,8 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                innerRadius={55}
-                outerRadius={88}
+                innerRadius={50}
+                outerRadius={80}
                 paddingAngle={2}
               >
                 {categoryData.map((entry) => (
@@ -88,18 +88,18 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                   formatMoney(Math.round(val * 100), trip.baseCurrency)
                 }
               />
-              <Legend wrapperStyle={{ fontSize: '12px' }} />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
             </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
 
       {/* Paid vs Share Bar Chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h3 className="mb-4 text-sm font-semibold text-slate-800">{t.paidVsShare}</h3>
-        <div className="h-64 w-full">
+      <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+        <h3 className="mb-3 text-sm font-semibold text-slate-800 sm:mb-4">{t.paidVsShare}</h3>
+        <div className="h-56 w-full sm:h-64">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={partnerData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <BarChart data={partnerData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#475569' }} />
               <YAxis tick={{ fontSize: 12, fill: '#475569' }} />

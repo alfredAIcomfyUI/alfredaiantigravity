@@ -201,10 +201,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-xs sm:items-center sm:p-4">
+      <div className="flex max-h-[94dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:max-h-[92vh] sm:rounded-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
               <Calculator className="h-5 w-5" />
@@ -223,7 +223,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="overflow-y-auto px-6 py-5 space-y-5">
+        <form onSubmit={handleSubmit} className="pb-safe overflow-y-auto px-4 py-4 space-y-4 sm:px-6 sm:py-5 sm:space-y-5">
           {error && (
             <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
               {error}
@@ -356,18 +356,18 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
           {/* Split Method & Shared By */}
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <label className="text-xs font-medium uppercase tracking-wide text-slate-600">
                 {t.splitMethod}
               </label>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+              <div className="grid grid-cols-4 rounded-lg border border-slate-200 bg-slate-100 p-0.5 sm:inline-flex">
                 {(['equal', 'exact', 'percent', 'shares'] as SplitType[]).map(
                   (mode) => (
                     <button
                       key={mode}
                       type="button"
                       onClick={() => setSplitType(mode)}
-                      className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      className={`rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors sm:px-3 sm:py-1 ${
                         splitType === mode
                           ? 'bg-white text-blue-700 shadow-xs'
                           : 'text-slate-600 hover:text-slate-900'

@@ -279,35 +279,88 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900">
       {/* Screen Dashboard (hidden when printing PDF) */}
       <div className="no-print">
         {/* Top Navbar */}
         <header className="pt-safe sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {/* Brand + Trip Selector */}
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
-                  <Plane className="h-5 w-5" />
+          <div className="mx-auto max-w-7xl px-3 py-2.5 sm:px-6 md:py-3">
+            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+              {/* Row 1 on mobile: Brand + Quick Mobile Language/Settings */}
+              <div className="flex items-center justify-between gap-2 md:justify-start md:gap-3">
+                <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs md:h-9 md:w-9">
+                    <Plane className="h-4 w-4 md:h-5 md:w-5" />
+                  </div>
+                  <EditableTitle
+                    value={resolveTitle(activeTrip, 'appTitle', lang)}
+                    onSave={(val) => handleUpdateTitle('appTitle', val)}
+                    as="span"
+                    className="truncate text-base font-extrabold tracking-tight text-slate-900 md:text-lg"
+                  />
                 </div>
-                <EditableTitle
-                  value={resolveTitle(activeTrip, 'appTitle', lang)}
-                  onSave={(val) => handleUpdateTitle('appTitle', val)}
-                  as="span"
-                  className="text-lg font-extrabold tracking-tight text-slate-900"
-                />
+
+                {/* Mobile-only compact language & settings buttons */}
+                <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setState((prev) => ({
+                        ...prev,
+                        language: prev.language === 'en' ? 'zh-Hant' : 'en',
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 active:bg-slate-100"
+                  >
+                    <Globe className="h-3.5 w-3.5 text-blue-600" />
+                    {lang === 'en' ? '繁中' : 'EN'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsOpen(true)}
+                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-700 active:bg-slate-100"
+                    title={t.nav.tripSettings}
+                  >
+                    <Settings className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="hidden h-5 w-px bg-slate-200 md:block" />
+
+                {/* Desktop Trip Selector */}
+                <div className="hidden items-center gap-1.5 md:flex">
+                  <select
+                    value={activeTrip.id}
+                    onChange={(e) =>
+                      setState((prev) => ({ ...prev, activeTripId: e.target.value }))
+                    }
+                    className="max-w-[200px] rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
+                  >
+                    {state.trips.map((tr) => (
+                      <option key={tr.id} value={tr.id}>
+                        {tr.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleNewTrip}
+                    className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    title={t.nav.newTrip}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
-              <div className="h-5 w-px bg-slate-200 hidden sm:block" />
-
-              <div className="flex items-center gap-1.5">
+              {/* Row 2 on mobile: Full-width Trip Selector */}
+              <div className="flex items-center gap-1.5 md:hidden">
                 <select
                   value={activeTrip.id}
                   onChange={(e) =>
                     setState((prev) => ({ ...prev, activeTripId: e.target.value }))
                   }
-                  className="max-w-[200px] rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
                 >
                   {state.trips.map((tr) => (
                     <option key={tr.id} value={tr.id}>
@@ -318,142 +371,135 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleNewTrip}
-                  className="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  className="shrink-0 rounded-lg border border-slate-200 bg-white p-2 text-slate-600 active:bg-slate-100"
                   title={t.nav.newTrip}
                 >
                   <Plus className="h-4 w-4" />
                 </button>
               </div>
-            </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Language Switcher */}
-              <button
-                type="button"
-                onClick={() =>
-                  setState((prev) => ({
-                    ...prev,
-                    language: prev.language === 'en' ? 'zh-Hant' : 'en',
-                  }))
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Globe className="h-3.5 w-3.5 text-blue-600" />
-                {t.nav.language}
-              </button>
-
-              {/* Settings & Custom Titles */}
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Settings className="h-3.5 w-3.5" />
-                <span className="hidden md:inline">{t.nav.tripSettings}</span>
-              </button>
-
-              {/* Export Dropdown */}
-              <div className="relative" ref={exportMenuRef}>
+              {/* Desktop Action Buttons (on mobile these live in the bottom bar & More sheet) */}
+              <div className="hidden flex-wrap items-center gap-2 md:flex">
                 <button
                   type="button"
-                  onClick={() => setExportOpen((v) => !v)}
+                  onClick={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      language: prev.language === 'en' ? 'zh-Hant' : 'en',
+                    }))
+                  }
                   className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                 >
-                  {copied ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  ) : (
-                    <Download className="h-3.5 w-3.5" />
-                  )}
-                  <span className="hidden md:inline">
-                    {copied ? t.nav.copied : t.nav.exportMenu}
-                  </span>
+                  <Globe className="h-3.5 w-3.5 text-blue-600" />
+                  {t.nav.language}
                 </button>
 
-                {exportOpen && (
-                  <div className="absolute right-0 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg z-40">
-                    <button
-                      type="button"
-                      onClick={handleCopySummary}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      <Copy className="h-3.5 w-3.5 text-slate-500" />
-                      {t.nav.copySummary}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleExportCsv}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      <FileSpreadsheet className="h-3.5 w-3.5 text-slate-500" />
-                      {t.nav.exportCsv}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleExportJson}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      <Download className="h-3.5 w-3.5 text-slate-500" />
-                      {t.nav.exportJson}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
-                    >
-                      <Upload className="h-3.5 w-3.5 text-slate-500" />
-                      {t.nav.importJson}
-                    </button>
-                  </div>
-                )}
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".json"
-                  onChange={handleImportJson}
-                  className="hidden"
-                />
+                <button
+                  type="button"
+                  onClick={() => setSettingsOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  <span>{t.nav.tripSettings}</span>
+                </button>
+
+                <div className="relative" ref={exportMenuRef}>
+                  <button
+                    type="button"
+                    onClick={() => setExportOpen((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    {copied ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    ) : (
+                      <Download className="h-3.5 w-3.5" />
+                    )}
+                    <span>{copied ? t.nav.copied : t.nav.exportMenu}</span>
+                  </button>
+
+                  {exportOpen && (
+                    <div className="absolute right-0 mt-1.5 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg z-40">
+                      <button
+                        type="button"
+                        onClick={handleCopySummary}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      >
+                        <Copy className="h-3.5 w-3.5 text-slate-500" />
+                        {t.nav.copySummary}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleExportCsv}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      >
+                        <FileSpreadsheet className="h-3.5 w-3.5 text-slate-500" />
+                        {t.nav.exportCsv}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleExportJson}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      >
+                        <Download className="h-3.5 w-3.5 text-slate-500" />
+                        {t.nav.exportJson}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      >
+                        <Upload className="h-3.5 w-3.5 text-slate-500" />
+                        {t.nav.importJson}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPrintOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <Printer className="h-3.5 w-3.5 text-blue-600" />
+                  <span>{t.nav.printPdf}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingTx(null);
+                    setTxModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  {t.nav.addExpense}
+                </button>
               </div>
-
-              {/* PDF Printout Button */}
-              <button
-                type="button"
-                onClick={() => setPrintOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                <Printer className="h-3.5 w-3.5 text-blue-600" />
-                <span className="hidden sm:inline">{t.nav.printPdf}</span>
-              </button>
-
-              {/* Add Expense CTA */}
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingTx(null);
-                  setTxModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-blue-700"
-              >
-                <Plus className="h-4 w-4" />
-                {t.nav.addExpense}
-              </button>
             </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json"
+              onChange={handleImportJson}
+              className="hidden"
+            />
           </div>
         </header>
 
         {/* Main Content */}
-        <main className="mx-auto max-w-7xl space-y-6 px-4 py-5 pb-24 sm:px-6 md:py-6 md:pb-10">
+        <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 pb-24 sm:space-y-6 sm:px-6 md:py-6 md:pb-10">
           {/* Trip Header Banner */}
-          <section className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs">
-            <div>
+          <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:p-5">
+            <div className="min-w-0">
               <EditableTitle
                 value={activeTrip.name}
                 onSave={handleUpdateTripName}
                 as="h1"
-                className="text-2xl font-extrabold tracking-tight text-slate-900"
+                className="text-xl font-extrabold tracking-tight text-slate-900 sm:text-2xl"
               />
               {activeTrip.subtitle && (
-                <p className="mt-0.5 text-sm text-slate-500">{activeTrip.subtitle}</p>
+                <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">{activeTrip.subtitle}</p>
               )}
               {(activeTrip.startDate || activeTrip.endDate) && (
                 <p className="mt-1 text-xs font-medium text-slate-400">
@@ -463,15 +509,15 @@ export function App() {
             </div>
 
             {/* Currency Pills */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 sm:px-3 sm:text-xs">
                 <Coins className="h-3.5 w-3.5" />
                 {t.print.baseCurrency}: {activeTrip.baseCurrency}
               </span>
               {activeTrip.currencyRates.map((r) => (
                 <span
                   key={r.code}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600"
+                  className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 sm:px-2.5 sm:py-1 sm:text-xs"
                 >
                   1 {r.code} = {r.rateToBase} {activeTrip.baseCurrency}
                 </span>
@@ -480,59 +526,59 @@ export function App() {
           </section>
 
           {/* Overview KPI Section */}
-          <section className={`space-y-3 ${mobileTab === 'overview' ? 'block' : 'hidden md:block'}`}>
+          <section className={`space-y-2.5 sm:space-y-3 ${mobileTab === 'overview' ? 'block' : 'hidden md:block'}`}>
             <EditableTitle
               value={resolveTitle(activeTrip, 'overviewTitle', lang)}
               onSave={(val) => handleUpdateTitle('overviewTitle', val)}
               as="h2"
-              className="text-sm font-bold uppercase tracking-wider text-slate-500"
+              className="text-xs font-bold uppercase tracking-wider text-slate-500 sm:text-sm"
             />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
                     {t.kpi.totalSpent}
                   </span>
-                  <Wallet className="h-4 w-4 text-blue-600" />
+                  <Wallet className="h-3.5 w-3.5 shrink-0 text-blue-600 sm:h-4 sm:w-4" />
                 </div>
-                <div className="mt-2 text-2xl font-extrabold text-slate-900">
+                <div className="mt-1.5 truncate text-lg font-extrabold text-slate-900 sm:mt-2 sm:text-2xl">
                   {formatMoney(totalSpentCents, activeTrip.baseCurrency)}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
                     {t.kpi.avgPerPerson}
                   </span>
-                  <Users className="h-4 w-4 text-indigo-600" />
+                  <Users className="h-3.5 w-3.5 shrink-0 text-indigo-600 sm:h-4 sm:w-4" />
                 </div>
-                <div className="mt-2 text-2xl font-extrabold text-slate-900">
+                <div className="mt-1.5 truncate text-lg font-extrabold text-slate-900 sm:mt-2 sm:text-2xl">
                   {formatMoney(avgPerPersonCents, activeTrip.baseCurrency)}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
                     {t.kpi.transactionsCount}
                   </span>
-                  <Receipt className="h-4 w-4 text-amber-600" />
+                  <Receipt className="h-3.5 w-3.5 shrink-0 text-amber-600 sm:h-4 sm:w-4" />
                 </div>
-                <div className="mt-2 text-2xl font-extrabold text-slate-900">
+                <div className="mt-1.5 truncate text-lg font-extrabold text-slate-900 sm:mt-2 sm:text-2xl">
                   {activeTrip.transactions.length}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-slate-500">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs sm:p-4">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[11px] font-medium text-slate-500 sm:text-xs">
                     {t.kpi.outstandingToSettle}
                   </span>
-                  <Coins className="h-4 w-4 text-emerald-600" />
+                  <Coins className="h-3.5 w-3.5 shrink-0 text-emerald-600 sm:h-4 sm:w-4" />
                 </div>
                 <div
-                  className={`mt-2 text-2xl font-extrabold ${
+                  className={`mt-1.5 truncate text-lg font-extrabold sm:mt-2 sm:text-2xl ${
                     outstandingCents === 0 ? 'text-emerald-600' : 'text-rose-600'
                   }`}
                 >
@@ -709,17 +755,17 @@ export function App() {
                 {t.nav.tripSettings}
               </button>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-3 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMoreOpen(false);
                     handleExportCsv();
                   }}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-semibold text-slate-700"
                 >
-                  <FileSpreadsheet className="h-4 w-4" />
-                  {t.nav.exportCsv}
+                  <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.nav.exportCsv}</span>
                 </button>
                 <button
                   type="button"
@@ -727,10 +773,21 @@ export function App() {
                     setMobileMoreOpen(false);
                     handleExportJson();
                   }}
-                  className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-semibold text-slate-700"
                 >
-                  <Download className="h-4 w-4" />
-                  {t.nav.exportJson}
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.nav.exportJson}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    fileInputRef.current?.click();
+                  }}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-2 py-2.5 text-xs font-semibold text-slate-700"
+                >
+                  <Upload className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{t.nav.importJson}</span>
                 </button>
               </div>
             </div>
