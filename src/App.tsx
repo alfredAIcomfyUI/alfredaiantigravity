@@ -58,6 +58,19 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [mobileTab, setMobileTab] = useState<'overview' | 'expenses' | 'charts'>('overview');
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [showIosInstallTip, setShowIosInstallTip] = useState(() => {
+    try {
+      if (localStorage.getItem('tripsplit_ios_tip_dismissed') === '1') return false;
+      const ua = navigator.userAgent;
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isStandalone =
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      return isIos && !isStandalone;
+    } catch {
+      return false;
+    }
+  });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const exportMenuRef = useRef<HTMLDivElement>(null);
@@ -489,6 +502,35 @@ export function App() {
 
         {/* Main Content */}
         <main className="mx-auto max-w-7xl space-y-4 px-3 py-4 pb-24 sm:space-y-6 sm:px-6 md:py-6 md:pb-10">
+          {/* iOS Safari Install App Tip (hidden once added to Home Screen) */}
+          {showIosInstallTip && (
+            <div className="flex items-start justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs text-blue-900">
+              <div>
+                <span className="font-bold">
+                  {lang === 'zh-Hant' ? '安裝到 iPhone 主畫面：' : 'Install as iPhone App: '}
+                </span>
+                {lang === 'zh-Hant'
+                  ? '點按 Safari 下方的「分享」圖示（↑），選擇「加入主畫面」，即可全螢幕離線使用。'
+                  : 'Tap Safari Share (↑) → "Add to Home Screen" for full-screen offline use.'}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowIosInstallTip(false);
+                  try {
+                    localStorage.setItem('tripsplit_ios_tip_dismissed', '1');
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="shrink-0 rounded p-0.5 text-blue-600 hover:bg-blue-100"
+                aria-label="Dismiss"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
           {/* Trip Header Banner */}
           <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:p-5">
             <div className="min-w-0">
