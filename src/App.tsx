@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   FileSpreadsheet,
+  FolderKanban,
   Globe,
   LayoutDashboard,
   MoreHorizontal,
@@ -47,6 +48,7 @@ import { TransactionsTable } from './components/TransactionsTable';
 import { TransactionModal } from './components/TransactionModal';
 import { SettingsModal } from './components/SettingsModal';
 import { PrintReportContent, PrintReportModal } from './components/PrintReportModal';
+import { AllTripsOverview } from './components/AllTripsOverview';
 
 export function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
@@ -58,6 +60,7 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [mobileTab, setMobileTab] = useState<'overview' | 'expenses' | 'charts'>('overview');
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'single' | 'all-trips'>('single');
   const [showIosInstallTip, setShowIosInstallTip] = useState(() => {
     try {
       if (localStorage.getItem('tripsplit_ios_tip_dismissed') === '1') return false;
@@ -149,6 +152,31 @@ export function App() {
       activeTripId: created.id,
       trips: [...prev.trips, created],
     }));
+    setViewMode('single');
+  };
+
+  const handleDuplicateTrip = (tripId: string) => {
+    const source = state.trips.find((tr) => tr.id === tripId);
+    if (!source) return;
+    const copyLabel = lang === 'zh-Hant' ? ' (複製)' : ' (Copy)';
+    const duplicated: Trip = {
+      ...source,
+      id: `trip-${Date.now()}`,
+      name: `${source.name}${copyLabel}`,
+      currencyRates: source.currencyRates.map((r) => ({ ...r })),
+      customTitles: { ...source.customTitles },
+      categories: source.categories.map((c) => ({ ...c })),
+      partners: source.partners.map((p) => ({ ...p })),
+      transactions: [],
+      settlements: [],
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      activeTripId: duplicated.id,
+      trips: [...prev.trips, duplicated],
+    }));
+    setViewMode('single');
   };
 
   const handleDeleteTrip = (tripId: string) => {
@@ -174,6 +202,17 @@ export function App() {
           color: PARTNER_COLORS[trip.partners.length % PARTNER_COLORS.length],
         },
       ],
+    }));
+  };
+
+  const handleRenamePartner = (partnerId: string, newName: string) => {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    updateActiveTrip((trip) => ({
+      ...trip,
+      partners: trip.partners.map((p) =>
+        p.id === partnerId ? { ...p, name: trimmed } : p
+      ),
     }));
   };
 
@@ -344,9 +383,10 @@ export function App() {
                 <div className="hidden items-center gap-1.5 md:flex">
                   <select
                     value={activeTrip.id}
-                    onChange={(e) =>
-                      setState((prev) => ({ ...prev, activeTripId: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setState((prev) => ({ ...prev, activeTripId: e.target.value }));
+                      setViewMode('single');
+                    }}
                     className="max-w-[200px] rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
                   >
                     {state.trips.map((tr) => (
@@ -370,9 +410,10 @@ export function App() {
               <div className="flex items-center gap-1.5 md:hidden">
                 <select
                   value={activeTrip.id}
-                  onChange={(e) =>
-                    setState((prev) => ({ ...prev, activeTripId: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setState((prev) => ({ ...prev, activeTripId: e.target.value }));
+                    setViewMode('single');
+                  }}
                   className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:border-blue-500 focus:outline-none"
                 >
                   {state.trips.map((tr) => (
@@ -531,6 +572,80 @@ export function App() {
             </div>
           )}
 
+          {/* Multi-Trip Quick Switcher Bar */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onClick={() => setViewMode('all-trips')}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                viewMode === 'all-trips'
+                  ? 'bg-slate-900 text-white shadow-xs'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <FolderKanban className="h-3.5 w-3.5" />
+              <span>
+                {t.multiTrip.allTrips} ({state.trips.length})
+              </span>
+            </button>
+
+            <div className="h-4 w-px shrink-0 bg-slate-200" />
+
+            {state.trips.map((tr) => {
+              const isSelected = viewMode === 'single' && tr.id === activeTrip.id;
+              return (
+                <button
+                  key={tr.id}
+                  type="button"
+                  onClick={() => {
+                    setState((prev) => ({ ...prev, activeTripId: tr.id }));
+                    setViewMode('single');
+                  }}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    isSelected
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <span className="max-w-[160px] truncate">{tr.name}</span>
+                  <span
+                    className={`rounded px-1 py-0.2 text-[10px] font-bold ${
+                      isSelected
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {tr.baseCurrency}
+                  </span>
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={handleNewTrip}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-slate-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-400 hover:text-blue-700"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{t.nav.newTrip}</span>
+            </button>
+          </div>
+
+          {viewMode === 'all-trips' ? (
+            <AllTripsOverview
+              trips={state.trips}
+              activeTripId={activeTrip.id}
+              lang={lang}
+              onSelectTrip={(id) => {
+                setState((prev) => ({ ...prev, activeTripId: id }));
+                setViewMode('single');
+              }}
+              onNewTrip={handleNewTrip}
+              onDuplicateTrip={handleDuplicateTrip}
+              onDeleteTrip={handleDeleteTrip}
+            />
+          ) : (
+            <>
           {/* Trip Header Banner */}
           <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:p-5">
             <div className="min-w-0">
@@ -641,6 +756,7 @@ export function App() {
               lang={lang}
               onUpdateTitle={handleUpdateTitle}
               onAddPartner={handleAddPartner}
+              onRenamePartner={handleRenamePartner}
               onRemovePartner={handleRemovePartner}
               onMarkTransferPaid={handleMarkTransferPaid}
               onUndoSettlement={handleUndoSettlement}
@@ -675,6 +791,8 @@ export function App() {
               onDeleteClick={handleDeleteTransaction}
             />
           </div>
+            </>
+          )}
         </main>
 
         {/* iPhone Bottom Tab Bar (Mobile Only) */}
@@ -682,9 +800,14 @@ export function App() {
           <div className="grid grid-cols-5 items-center px-1 py-1.5">
             <button
               type="button"
-              onClick={() => setMobileTab('overview')}
+              onClick={() => {
+                setViewMode('single');
+                setMobileTab('overview');
+              }}
               className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${
-                mobileTab === 'overview' ? 'text-blue-600' : 'text-slate-500'
+                viewMode === 'single' && mobileTab === 'overview'
+                  ? 'text-blue-600'
+                  : 'text-slate-500'
               }`}
             >
               <LayoutDashboard className="h-5 w-5" />
@@ -693,9 +816,14 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => setMobileTab('expenses')}
+              onClick={() => {
+                setViewMode('single');
+                setMobileTab('expenses');
+              }}
               className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${
-                mobileTab === 'expenses' ? 'text-blue-600' : 'text-slate-500'
+                viewMode === 'single' && mobileTab === 'expenses'
+                  ? 'text-blue-600'
+                  : 'text-slate-500'
               }`}
             >
               <Receipt className="h-5 w-5" />
@@ -705,6 +833,7 @@ export function App() {
             <button
               type="button"
               onClick={() => {
+                setViewMode('single');
                 setEditingTx(null);
                 setTxModalOpen(true);
               }}
@@ -718,9 +847,14 @@ export function App() {
 
             <button
               type="button"
-              onClick={() => setMobileTab('charts')}
+              onClick={() => {
+                setViewMode('single');
+                setMobileTab('charts');
+              }}
               className={`flex flex-col items-center gap-0.5 py-1 text-[10px] font-semibold ${
-                mobileTab === 'charts' ? 'text-blue-600' : 'text-slate-500'
+                viewMode === 'single' && mobileTab === 'charts'
+                  ? 'text-blue-600'
+                  : 'text-slate-500'
               }`}
             >
               <PieChartIcon className="h-5 w-5" />

@@ -24,6 +24,7 @@ interface BalancesAndSettlementProps {
   lang: Language;
   onUpdateTitle: (key: TitleKey, value: string) => void;
   onAddPartner: (name: string) => void;
+  onRenamePartner: (partnerId: string, newName: string) => void;
   onRemovePartner: (partnerId: string) => void;
   onMarkTransferPaid: (transfer: SuggestedTransfer) => void;
   onUndoSettlement: (settlementId: string) => void;
@@ -36,6 +37,7 @@ export const BalancesAndSettlement: React.FC<BalancesAndSettlementProps> = ({
   lang,
   onUpdateTitle,
   onAddPartner,
+  onRenamePartner,
   onRemovePartner,
   onMarkTransferPaid,
   onUndoSettlement,
@@ -118,9 +120,15 @@ export const BalancesAndSettlement: React.FC<BalancesAndSettlementProps> = ({
                         >
                           {b.name.slice(0, 1).toUpperCase()}
                         </span>
-                        <span className="truncate font-semibold text-slate-900">
-                          {b.name}
-                        </span>
+                        <EditableTitle
+                          value={b.name}
+                          onSave={(val) => {
+                            if (val) onRenamePartner(b.partnerId, val);
+                          }}
+                          as="span"
+                          className="truncate font-semibold text-slate-900"
+                          inputClassName="w-32 text-sm font-semibold"
+                        />
                       </div>
 
                       <div className="flex shrink-0 items-center gap-2">
@@ -209,7 +217,15 @@ export const BalancesAndSettlement: React.FC<BalancesAndSettlementProps> = ({
                             >
                               {b.name.slice(0, 1).toUpperCase()}
                             </span>
-                            <span className="font-medium text-slate-900">{b.name}</span>
+                            <EditableTitle
+                              value={b.name}
+                              onSave={(val) => {
+                                if (val) onRenamePartner(b.partnerId, val);
+                              }}
+                              as="span"
+                              className="font-medium text-slate-900"
+                              inputClassName="w-36 text-sm font-medium"
+                            />
                           </div>
                         </td>
                         <td className="py-3 px-2 text-right font-medium text-slate-700">

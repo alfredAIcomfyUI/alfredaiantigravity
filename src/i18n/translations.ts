@@ -152,6 +152,20 @@ export interface Dictionary {
     pending: string;
     completed: string;
   };
+  multiTrip: {
+    allTrips: string;
+    portfolioTitle: string;
+    portfolioSubtitle: string;
+    totalTrips: string;
+    activeUnsettled: string;
+    totalExpensesCount: string;
+    openTrip: string;
+    duplicateTrip: string;
+    createNewTrip: string;
+    partnersUnit: string;
+    txUnit: string;
+    renamePartnerHint: string;
+  };
 }
 
 export const translations: Record<Language, Dictionary> = {
@@ -325,6 +339,20 @@ export const translations: Record<Language, Dictionary> = {
       pending: 'Pending',
       completed: 'Paid',
     },
+    multiTrip: {
+      allTrips: 'All Trips',
+      portfolioTitle: 'All Trips Dashboard',
+      portfolioSubtitle: 'Manage and switch between multiple trips in one place.',
+      totalTrips: 'Total Trips',
+      activeUnsettled: 'Trips with Unsettled Balance',
+      totalExpensesCount: 'Total Transactions',
+      openTrip: 'Open Trip',
+      duplicateTrip: 'Duplicate',
+      createNewTrip: 'Create New Trip',
+      partnersUnit: 'partners',
+      txUnit: 'expenses',
+      renamePartnerHint: 'Tap pencil or double-click to rename',
+    },
   },
   'zh-Hant': {
     defaultTitles: {
@@ -495,6 +523,20 @@ export const translations: Record<Language, Dictionary> = {
       status: '狀態',
       pending: '待付款',
       completed: '已結清',
+    },
+    multiTrip: {
+      allTrips: '全部旅程',
+      portfolioTitle: '多旅程總覽儀表板',
+      portfolioSubtitle: '在同一儀表板中管理並快速切換多個旅程。',
+      totalTrips: '旅程總數',
+      activeUnsettled: '待結算旅程',
+      totalExpensesCount: '總消費筆數',
+      openTrip: '開啟旅程',
+      duplicateTrip: '複製旅程',
+      createNewTrip: '新增旅程',
+      partnersUnit: '位夥伴',
+      txUnit: '筆消費',
+      renamePartnerHint: '點按鉛筆或雙擊以修改名稱',
     },
   },
 };
